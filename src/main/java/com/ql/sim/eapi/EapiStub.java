@@ -45,7 +45,7 @@ import java.util.concurrent.Executors;
  *   POST .../accounts/balance     BalanceInquiry - the balances of one account
  * </pre>
  */
-public final class EapiStubServer {
+public final class EapiStub {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -88,7 +88,7 @@ public final class EapiStubServer {
 
     private final boolean declineDebit;
 
-    private EapiStubServer(boolean declineDebit) {
+    private EapiStub(boolean declineDebit) {
         this.declineDebit = declineDebit;
     }
 
@@ -107,7 +107,7 @@ public final class EapiStubServer {
         boolean declineDebit = Arrays.asList(args).contains("--declineDebit")
                 || Boolean.parseBoolean(env("EAPI_STUB_DECLINE_DEBIT", "false"));
 
-        EapiStubServer stub = new EapiStubServer(declineDebit);
+        EapiStub stub = new EapiStub(declineDebit);
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", stub::handle);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
