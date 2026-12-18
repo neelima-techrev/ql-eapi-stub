@@ -1,0 +1,9 @@
+{
+  "serviceId": "miniswitch-errorhandling",
+  "channels": [
+    {
+      "channelId": "globalErrorHandler",
+      "input": { "endpoint": "direct:global-error-handler" }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "errorCodeMappingService": [
+    {
+      "operationId": "GeneralErrorRule",
+      "rules": {
+        "afterResponse": {
+          "path": "${rules.base.path}",
+          "fileName": "GeneralErrorRule.drl"
+        }
+      }
+    },
+    {
+      "operationId": "HttpOperationFailedException",
+      "rules": {
+        "afterResponse": {
+          "path": "${rules.base.path}",
+          "fileName": "GeneralErrorRule.drl"
+        }
+      }
+    },
+    {
+      "operationId": "IllegalArgumentException",
+      "rules": {
+        "afterResponse": {
+          "path": "${rules.base.path}",
+          "fileName": "GeneralErrorRule.drl"
+        }
+      }
+    },
+    {
+      "operationId": "SocketTimeoutException",
+      "rules": {
+        "afterResponse": {
+          "path": "${rules.base.path}",
+          "fileName": "GeneralErrorRule.drl"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>%d{HH:mm:ss.SSS} %-5level %logger{20} - %msg%n</pattern></encoder>
+    </appender>
+
+    <!-- CustomLogProcessor in ql-core resolves these loggers by name. During a
+         baseline run they must exist but must not dominate the measurement, so
+         template-driven log events go to a bounded, non-blocking async appender.
+         Scenario s5 measures the cost of BUILDING those events, which is the
+         part that runs on the transaction thread. -->
+    <appender name="ASYNC_CONSOLE" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>4096</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <neverBlock>true</neverBlock>
+        <appender-ref ref="CONSOLE"/>
+    </appender>
+
+    <logger name="CONSOLE_LOGGER"  level="INFO" additivity="false"><appender-ref ref="ASYNC_CONSOLE"/></logger>
+    <logger name="LOGSTASH_LOGGER" level="INFO" additivity="false"><appender-ref ref="ASYNC_CONSOLE"/></logger>
+    <logger name="FILE_LOGGER"     level="INFO" additivity="false"><appender-ref ref="ASYNC_CONSOLE"/></logger>
+    <logger name="BOTH_LOGGER"     level="INFO" additivity="false"><appender-ref ref="ASYNC_CONSOLE"/></logger>
+    <logger name="ALL_LOGGER"      level="INFO" additivity="false"><appender-ref ref="ASYNC_CONSOLE"/></logger>
+
+    <!-- The root logger carries everything the application itself writes: the
+         per-stage DEBUG lines, the orchestration INFO lines, the payload
+         previews. It pointed at the synchronous CONSOLE appender, which locks
+         the output stream and flushes on every event.
+
+         That is a single global monitor on the transaction path, and it is
+         why concurrency made things worse rather than merely not better - 100
+         transactions offered at once ran roughly four times slower than the
+         same 100 run strictly one at a time, because every thread queued on
+         one lock and did a blocking write while holding it.
+
+         Async here too. neverBlock means a full queue drops events rather
+         than stalling a transaction: losing a log line under load is the
+         right trade against adding latency to a cardholder's withdrawal. -->
+    <appender name="ASYNC_ROOT" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>8192</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <neverBlock>true</neverBlock>
+        <appender-ref ref="CONSOLE"/>
+    </appender>
+
+    <root level="WARN"><appender-ref ref="ASYNC_ROOT"/></root>
+</configuration>

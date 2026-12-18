@@ -1,0 +1,47 @@
+{
+  "useDedicatedThreadPool": false,
+  "services": [
+    {
+      "serviceId": "ACCOUNTS",
+      "steps": [
+        {
+          "$comment": "No channel: the accounts are a rule's answer. See AccountsRule.drl.",
+          "stepId": "accounts",
+          "sequence": 1,
+          "rule": {
+            "path": "${rules.base.path}",
+            "fileName": "AccountsRule.drl"
+          }
+        }
+      ]
+    },
+    {
+      "serviceId": "BALANCES",
+      "steps": [
+        {
+          "$comment": "No channel: the balances are a rule's answer. See BalancesRule.drl.",
+          "stepId": "balances",
+          "sequence": 1,
+          "rule": {
+            "path": "${rules.base.path}",
+            "fileName": "BalancesRule.drl"
+          }
+        }
+      ]
+    },
+    {
+      "serviceId": "POSTINGS",
+      "steps": [
+        {
+          "$comment": "No channel: the posting is a rule's answer. See PostingRule.drl.",
+          "stepId": "posting",
+          "sequence": 1,
+          "rule": {
+            "path": "${rules.base.path}",
+            "fileName": "PostingRule.drl"
+          }
+        }
+      ]
+    }
+  ]
+}

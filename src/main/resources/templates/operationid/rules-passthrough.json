@@ -1,0 +1,12 @@
+{
+  "opeartionIdService": [
+    {
+      "operationId": "TXN",
+      "isReturn": false,
+      "rules": {
+        "beforeRequest": { "path": "${rules.base.path}", "fileName": "BeforeRequest.drl" },
+        "afterResponse": { "path": "${rules.base.path}", "fileName": "AfterResponse.drl" }
+      }
+    }
+  ]
+}

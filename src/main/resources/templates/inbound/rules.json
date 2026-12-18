@@ -1,0 +1,22 @@
+{
+  "serviceId": "eapistub-inbound",
+  "requestValidationEnable": false,
+  "idempotentConfig": { "idempotentEnable": false },
+  "channels": [
+    {
+      "channelId": "eapiRequestChannel",
+      "input": {
+        "protocol": "rest",
+        "openapiContractPath": "${openapi.path}",
+        "openapiContractFileName": "ql-eapi-stub-1.0.0.json",
+        "serialization": "JSON"
+      },
+      "serviceId": {
+        "rule": { "path": "${rules.base.path}", "fileName": "serviceIdRule.drl" }
+      },
+      "errorHandling": {
+        "retry": { "maxAttempts": 0, "delay": 0, "isEnable": false }
+      }
+    }
+  ]
+}

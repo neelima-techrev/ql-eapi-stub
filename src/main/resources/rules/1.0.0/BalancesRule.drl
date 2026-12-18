@@ -1,0 +1,65 @@
+package com.qwiklive.eapistub.rules;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.qwiklive.qlcore.core.orchestration.OrchestrationContext;
+import java.math.BigDecimal;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+// BALANCES: the balance inquiry, answered by this rule. The account's
+// Available and current Balance, as the EAPI answers it (type_5).
+//
+// Synthetic Available amounts, distinct per account so a test can see which
+// account's balance came back. Balance is Available + 150. BigDecimal so the
+// JSON matches eapi-stub.mjs digit for digit (9100, not 9100.0).
+//
+// An account this stub does not know is 14 with no balances.
+rule "BALANCES - the balances of one account"
+when
+    $json : JsonNode()
+    $ctx  : OrchestrationContext()
+then
+    Logger log = LoggerFactory.getLogger("com.qwiklive.eapistub");
+    JsonNode request = $ctx.getOriginalRequestPayload();
+    if (request == null) {
+        request = $json;
+    }
+    JsonNode account = request.path("paymentInstrument").path("account");
+    String id = account.path("id").asText("-");
+    log.info("BALANCE rrn={} account={} type={}",
+            request.path("transaction").path("rrn").asText("-"), id, account.path("type").asText("-"));
+
+    ObjectNode answer = ((ObjectNode) $json).objectNode();
+    String knownType = typeOf(id);
+    if (knownType == null) {
+        answer.putObject("head").put("responseCode", "14");
+        answer.putArray("balances");
+    } else {
+        BigDecimal available = availableFor(knownType);
+        answer.putObject("head").put("responseCode", "00");
+        ArrayNode balances = answer.putArray("balances");
+        balances.addObject().put("type", "Balance").put("amount", available.add(new BigDecimal("150")))
+                .put("currencyCode", "USD");
+        balances.addObject().put("type", "Available").put("amount", available).put("currencyCode", "USD");
+    }
+
+    ObjectNode body = (ObjectNode) $json;
+    body.removeAll();
+    body.setAll(answer);
+end
+
+/** The type of an account AccountsRule.drl hands out, or null for any other id. */
+function String typeOf(String id) {
+    if ("ACC-CHK-0001".equals(id)) return "CHECKING";
+    if ("ACC-SAV-0002".equals(id)) return "SAVINGS";
+    if ("ACC-CRD-0003".equals(id)) return "CREDIT";
+    return null;
+}
+
+function BigDecimal availableFor(String type) {
+    if ("CHECKING".equals(type)) return new BigDecimal("2500.75");
+    if ("SAVINGS".equals(type)) return new BigDecimal("9100");
+    return new BigDecimal("4800");
+}

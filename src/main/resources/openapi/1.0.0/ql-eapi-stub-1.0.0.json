@@ -1,0 +1,144 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ql-eapi-stub",
+    "version": "1.0.0",
+    "description": "Stands in for EdgeConnect's ATM EAPI: the three operations ql-transact calls for an on-us transaction, at the paths it calls them on (http://${edgeconnect.url}/api/ssb/accountservices/${edgeconnect.version}/...). Every answer comes from synthetic accounts.\n\nThe outcome is in head.responseCode and the HTTP status is 200 either way, as the EAPI answers. Transfers and credits are not served: they have not been worked on, and answering them would approve those flows untested."
+  },
+  "paths": {
+    "/api/ssb/accountservices/v1/accounts": {
+      "post": {
+        "operationId": "ACCOUNTS",
+        "summary": "Account lookup: every account the card reaches",
+        "description": "CHECKING and SAVINGS always. The CREDIT account too when transaction.type is BALANCEINQUIRY or CASHWITHDRAWAL. Several accounts of different types on purpose: the switch has to pick the one matching the cardholder's choice, and one account would let a rule that picks the first pass.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transaction": {
+                    "type": "object",
+                    "properties": {
+                      "rrn": { "type": "string", "example": "000000000001" },
+                      "type": { "type": "string", "example": "CASHWITHDRAWAL" }
+                    }
+                  },
+                  "institution": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "example": "TEST001" },
+                      "bin": { "type": "string", "example": "400000" }
+                    }
+                  },
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "pan": { "type": "string", "description": "Logged as its length only.", "example": "4000000000000002" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "head.responseCode 00 and the accounts",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/api/ssb/accountservices/v1/accounts/balance": {
+      "post": {
+        "operationId": "BALANCES",
+        "summary": "Balance inquiry: the balances of one account",
+        "description": "Available and Balance (Available + 150) for paymentInstrument.account.id, distinct per account so a test can see which account's balance came back. head.responseCode 14 with no balances for an account the stub does not know.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transaction": {
+                    "type": "object",
+                    "properties": { "rrn": { "type": "string", "example": "000000000002" } }
+                  },
+                  "paymentInstrument": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "example": "ACC-CHK-0001" },
+                          "type": { "type": "string", "example": "CHECKING" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "head.responseCode 00 and the balances, or 14 for an unknown account",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/api/ssb/accountservices/v1/transactions/debits": {
+      "post": {
+        "operationId": "POSTINGS",
+        "summary": "Debit posting: the posting that takes the money",
+        "description": "head.responseCode 00 and the request's transaction echoed with postedAt. With -DeapiStub.declineDebit=true or EAPI_STUB_DECLINE_DEBIT=true, 96 for every posting, with the transaction echoed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transaction": {
+                    "type": "object",
+                    "properties": { "rrn": { "type": "string", "example": "000000000003" } }
+                  },
+                  "paymentInstrument": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "example": "ACC-CHK-0001" },
+                          "type": { "type": "string", "example": "CHECKING" }
+                        }
+                      }
+                    }
+                  },
+                  "amount": {
+                    "type": "object",
+                    "properties": {
+                      "amount": { "type": "number", "example": 20.00 },
+                      "currencyCode": { "type": "string", "example": "USD" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "head.responseCode 00 with postedAt, or 96 when declining",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  }
+}

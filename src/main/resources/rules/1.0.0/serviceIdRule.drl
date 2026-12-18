@@ -1,0 +1,17 @@
+package com.qwiklive.eapistub.rules;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+global StringBuilder serviceId;
+global String operationId;
+
+// The operation is the service. One operation, one orchestration, nothing to
+// infer - see the same rule in ql-terminal-manager for the longer version of
+// the argument.
+rule "The operation names the service"
+when
+    $json : JsonNode()
+then
+    serviceId.setLength(0);
+    serviceId.append(operationId);
+end

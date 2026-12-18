@@ -1,0 +1,58 @@
+package com.qwiklive.eapistub.rules;
+
+import org.apache.camel.Exchange;
+import com.qwiklive.qlcore.core.orchestration.OrchestrationContext;
+import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+
+// processErrorCodeRules sets both of these globals non-null, so both must be
+// declared. The rule must place a "finalResponse" Map into the errorCode Map.
+global String applicationName;
+global Object jsonResponse;
+
+function void addDefaultErrorDetails(Map errorResponse) {
+    List errorDetails = new ArrayList();
+    Map detail = new LinkedHashMap();
+    detail.put("code", 422);
+    detail.put("reason", "5040");
+    detail.put("message", "Internal System Error - contact support.");
+    errorDetails.add(detail);
+    errorResponse.put("errorDetails", errorDetails);
+}
+
+rule "Error response via orchestration context"
+when
+    $errorCode : Map()
+    $ctx : OrchestrationContext()
+then
+    Map errorResponse = new LinkedHashMap();
+    errorResponse.put("success", false);
+    errorResponse.put("apiName", applicationName);
+    errorResponse.put("version", "v1");
+    errorResponse.put("timestamp", ZonedDateTime.now().format(DateTimeFormatter.ISO_INSTANT));
+    Map headers = $ctx.getOriginalHeaders();
+    if (headers != null) {
+        errorResponse.put("correlationId", headers.get("x-correlation-id"));
+    }
+    addDefaultErrorDetails(errorResponse);
+    $errorCode.put("finalResponse", errorResponse);
+end
+
+rule "Error response via exchange"
+when
+    $errorCode : Map()
+    $exchange : Exchange()
+then
+    Map errorResponse = new LinkedHashMap();
+    errorResponse.put("success", false);
+    errorResponse.put("apiName", applicationName);
+    errorResponse.put("version", "v1");
+    errorResponse.put("timestamp", ZonedDateTime.now().format(DateTimeFormatter.ISO_INSTANT));
+    errorResponse.put("correlationId", $exchange.getIn().getHeader("x-correlation-id"));
+    addDefaultErrorDetails(errorResponse);
+    $errorCode.put("finalResponse", errorResponse);
+end

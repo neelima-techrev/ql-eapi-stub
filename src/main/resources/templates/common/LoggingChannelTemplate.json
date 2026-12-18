@@ -1,0 +1,38 @@
+{
+  "loggingChannel": {
+    "channelId": "UnifiedLoggingChannel",
+    "from": {
+      "endPoint": "seda:unifiedLoggingChannel?size=200&blockWhenFull=true&concurrentConsumers=4"
+    },
+    "log": {
+      "logLevel": "INFO",
+      "logDestination": "ALL_LOGGER",
+      "maskingParameters": {
+        "headers": [
+          "x-correlation-id"
+        ],
+        "jsonBody": [
+          "environment.card.pan",
+          "environment.card.track2",
+          "environment.card.pinBlock",
+          "environment.card.panToken",
+          "environment.card.track2Token",
+          "environment.card.pinBlockToken",
+          "environment.account.from.id",
+          "environment.account.to.id",
+          "paymentInstrument.card.pan",
+          "card.pan",
+          "paymentInstrument.account.id",
+          "institution.id",
+          "..PAN",
+          "..Trck1",
+          "..Trck2",
+          "..Trck3",
+          "..NcrptdData"
+        ],
+        "startOffset": 3,
+        "endOffset": 3
+      }
+    }
+  }
+}
